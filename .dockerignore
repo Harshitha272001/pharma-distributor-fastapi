@@ -1,0 +1,14 @@
+# Files to keep out of the Docker build context, so the image stays
+# small and local state (secrets, caches, the dev database) never ships.
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+test.db
+*.db
+.env
+.env.*
+!.env.example
+.git
+.gitignore
