@@ -1,3 +1,6 @@
+from datetime import date, timedelta
+
+
 # Create a batch
 def test_create_batch(client, user_headers, invoice_data, batch_data):
     invoice = client.post(
@@ -94,3 +97,27 @@ def test_get_batch_not_found(client, user_headers):
     response = client.get("/batches/NO-SUCH-BATCH", headers=user_headers)
 
     assert response.status_code == 404
+
+
+# A batch expiring within 90 days is flagged near expiry
+def test_create_batch_near_expiry(
+    client, user_headers, invoice_data, batch_data
+):
+    invoice = client.post(
+        "/invoices", json=invoice_data, headers=user_headers
+    ).json()
+    batch_data["invoice_id"] = invoice["id"]
+    batch_data["batch_number"] = "PAR-2026-031"
+    batch_data["manufacturing_date"] = (
+        date.today() - timedelta(days=30)
+    ).isoformat()
+    batch_data["expiry_date"] = (
+        date.today() + timedelta(days=30)
+    ).isoformat()
+
+    response = client.post(
+        "/batches", json=batch_data, headers=user_headers
+    )
+
+    assert response.status_code == 201
+    assert "near_expiry" in response.json()["checks"]
