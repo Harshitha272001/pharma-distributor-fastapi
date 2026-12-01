@@ -18,6 +18,13 @@ def health_check():
     # Simple liveness check, the database is not touched here
     return {"status": "ok"}
 
+
+# Root endpoint, no login needed, points to the interactive API docs
+@app.get("/")
+def root():
+    # Returns the API name and where the docs live
+    return {"api": "Pharma Invoice Verification API", "docs": "/docs"}
+
 # Register routers
 app.include_router(users_router)
 app.include_router(auth_router)
